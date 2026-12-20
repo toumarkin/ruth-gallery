@@ -39,7 +39,7 @@
     for (const row of rows.left) {
       if (row[0].quote) asQuote(row[0], 'left');
       else if (row.length === 1) box(row[0], Math.min(LEFT_W, natural(row[0])));
-      else if (row.every(x => x.fix) && row.reduce((s, x) => s + x.fix, GAP * (row.length - 1)) <= LEFT_W) row.forEach(x => box(x, x.fix));   // пара точно по макету
+      else if (row.every(x => x.fix) && row.reduce((s, x) => s + x.fix, GAP * (row.length - 1)) <= LEFT_W + .01) row.forEach(x => box(x, x.fix));   // пара точно по макету
       else {                                          // пара: общая высота, площадь сохраняется
         const sum = row.reduce((s, x) => s + x.ratio, 0);
         const h = Math.min(Math.sqrt(row.reduce((s, x) => s + AREA[x.size] ** 2, 0) / sum), (LEFT_W - GAP * (row.length - 1)) / sum);
@@ -179,6 +179,7 @@
     }
     return best || keep;
   }
-  const api = { suggest, flaws, quoteHeight, measure, arrange, append, place, remove, targetAt, copy, ids, ratioOf, GAP, QUOTE, COLNAMES };
+  const widthOf = (size, ratio) => AREA[size] * Math.sqrt(ratio);
+  const api = { widthOf, LEFT_W, suggest, flaws, quoteHeight, measure, arrange, append, place, remove, targetAt, copy, ids, ratioOf, GAP, QUOTE, COLNAMES };
   if (typeof module !== 'undefined') module.exports = api; else root.Gallery = api;
 })(typeof window !== 'undefined' ? window : globalThis);

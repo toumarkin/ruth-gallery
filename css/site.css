@@ -26,7 +26,8 @@
 .tiles button { width: calc(371*var(--u)); }
 .tiles img { width: 100%; aspect-ratio: 371/391; object-fit: cover; display: block; }
 .tiles span { display: block; margin-top: calc(16*var(--u)); font-size: max(17px, 28*var(--u)); letter-spacing: .08em; }
-.page footer { background: #dededa; min-height: calc(180*var(--u)); padding: 20px calc(62*var(--u)); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* фон подвала идёт до краёв окна, даже если экран шире 1440; содержимое остаётся в сетке */
+.page footer { background: #dededa; box-shadow: 0 0 0 100vmax #dededa; clip-path: inset(0 -100vmax); min-height: calc(180*var(--u)); padding: 20px calc(62*var(--u)); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .page address { font-style: normal; color: #182038; font-size: max(13px, 20*var(--u)); line-height: 1.55; }
 .page footer nav { display: flex; font-size: max(12px, 20*var(--u)); font-weight: 500; letter-spacing: .2em; }
 .page footer nav button { padding: 2px calc(24*var(--u)); }

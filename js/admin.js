@@ -25,8 +25,19 @@
   }
 
   // ---- действия ----
+  // правка одной картины. Если она стоит в паре, соседняя сохраняет свою ширину, а эта занимает не больше оставшегося места.
+  // tight: ширина подогнана под пару; при переносе картины в другое место она сбрасывается
+  function alone(s, id, edit) {
+    const c = s.slots.find(c => c.id === id), by = s.home.left.find(r => r.includes(id))?.find(x => x !== id), mate = by && s.slots.find(c => c.id === by);
+    const w = mate && geo(s).items.find(i => i.id === by).w;
+    edit(c); delete c.w; delete c.tight;                        // дальше ширину считает сетка
+    if (!mate) return;
+    mate.w = w; mate.tight = true; if (c.size === 'L') return;
+    const room = G.LEFT_W - G.GAP - w;
+    c.w = Math.min(G.widthOf(c.size, c.ratio), c.size === 'S' ? room * .7 : room); c.tight = true;
+  }
   function setSize(s, id, size) {
-    const c = s.slots.find(c => c.id === id); if (c.size !== size) { c.size = size; delete c.w; }   // дальше ширину считает сетка
+    if (s.slots.find(c => c.id === id).size !== size) alone(s, id, c => { c.size = size; });
     const row = s.home.left.find(r => r.includes(id));
     if (size === 'L' && row && row.length > 1) s.home = G.place(s.home, id, { col: 'left', before: row.find(x => x !== id) }); // большая стоит отдельно
   }
@@ -58,7 +69,7 @@
   function suggest() {
     const list = Site.cells(S().slots).map((c, i) => { const k = S().slots[i], w = k.work && find(k.work); return { ...c, px: w ? w.width * Site.cropOf(k, w).w : 0 }; });
     const { home, sizes } = G.suggest(list, quote(), S().home);
-    Store.change(s => { s.home = home; s.slots.forEach(c => { c.size = sizes[c.id]; delete c.w; delete c.gap; }); });
+    Store.change(s => { s.home = home; s.slots.forEach(c => { c.size = sizes[c.id]; delete c.w; delete c.gap; delete c.tight; }); });
     select(null); say(t('suggested'), true);
   }
 
@@ -181,7 +192,7 @@
     pick(b, id) { const c = cell(id); select(id); Admin.reveal(id); if (!c.work) galleryFor(id); },
     size(b, id) { Store.change(s => setSize(s, id, b.dataset.size)); Admin.selected = id; render(); if (b.closest('#panel') && Admin.sideBySide()) Admin.reveal(id); },
     remove(b, id) { drop(id); }, crop(b, id) { cropMode(id); }, replace(b, id) { galleryFor(id); }, done() { const id = Admin.selected; Admin.mode = 'page'; render(); select(id); },
-    shape(b, id) { Store.change(() => { const c = cell(id); c.ratio = +b.dataset.ratio; c.zoom = 1; delete c.w; }); render(); },
+    shape(b, id) { Store.change(s => alone(s, id, c => { c.ratio = +b.dataset.ratio; c.zoom = 1; })); render(); },
     cat(b) { cat = b.dataset.cat; render(); },
     work(b) {
       const w = b.dataset.work, at = onPage().get(w);
@@ -316,7 +327,8 @@
     }
     function apply(s, a) {
       if (a.over) return src.work ? putIn(s.slots.find(c => c.id === a.over), src.work) : swap(s.slots, id, a.over);
-      const who = src.work ? newCell(s, src.work).id : id; s.home = G.place(s.home, who, a.to); return who;
+      const who = src.work ? newCell(s, src.work).id : id, c = s.slots.find(c => c.id === who); if (c?.tight) { delete c.w; delete c.tight; }
+      s.home = G.place(s.home, who, a.to); return who;
     }
     const tick = () => {
       ghost.style.transform = `translate(${px - dx}px,${py - dy}px)`;
