@@ -1,6 +1,9 @@
 /* Хранилище прототипа: состояние лежит в браузере посетителя (IndexedDB).
    В WordPress этот файл заменяется запросами к базе сайта, интерфейс остаётся тем же. */
 (function () {
+  // Для демо: после обновления страницы всегда начальный вид по макету Figma, правки живут до обновления.
+  // Чтобы правки снова сохранялись в браузере, поставьте true (и верните текст demo в admin.js)
+  const KEEP = false;
   const KEY = 'state-v2';   // v2: начальная страница по макету Figma. Прежние правки остались в браузере под 'state-v1'
   const clone = s => ({ ...s, works: s.works.map(w => ({ ...w })), home: Gallery.copy(s.home), slots: s.slots.map(c => ({ ...c })) });
   // Клетка сетки: { id, size, ratio, work, fx, fy, zoom }. work: id картины или null.
@@ -37,6 +40,7 @@
   const Store = window.Store = {
     state: seed(), saved: true, canSave: true,
     async load() {
+      if (!KEEP) return;
       try {
         const d = await db();
         const v = await new Promise((ok, no) => { const q = d.transaction('kv').objectStore('kv').get(KEY); q.onsuccess = () => ok(q.result); q.onerror = no; });
@@ -54,6 +58,7 @@
     get canUndo() { return history.length > 0; }, get canRedo() { return future.length > 0; },
     reset() { Store.snapshot(); Store.state = seed(); Store.emit(); },
     async save() {
+      if (!KEEP) { Store.saved = true; subs.forEach(f => f()); return; }
       try {
         const d = await db();
         await new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(clone(Store.state), KEY); t.oncomplete = ok; t.onerror = t.onabort = no; });
