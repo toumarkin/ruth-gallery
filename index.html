@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רות באומן</title>
+<meta name="claude:search" content="A prototype of a painter's website with its page editor. Visitors browse a collage gallery by category and open paintings. In the editor a person drags paintings from the gallery onto the home page, swaps them or places them between others, resizes them by the corner, and slides a painting inside its frame. Off-white page, Hebrew interface.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+<div id="bar">
+  <div class="seg" id="views"><button data-view="site"></button><button data-view="admin"></button></div>
+  <span id="demo"></span>
+</div>
+<div id="site" class="site"></div>
+<div id="admin" hidden>
+  <section id="stage">
+    <div class="stagebar"><button id="add" data-act="gallery" class="primary"></button><button id="suggest" data-act="suggest" class="plain"></button><button id="undo" data-act="undo" class="plain"></button><button id="redo" data-act="redo" class="plain" hidden></button><span id="state"></span></div>
+    <div id="canvas"><div id="frame"><div id="preview" class="site"></div></div><div id="mark" hidden></div><div id="grip" hidden></div><div id="tools" role="toolbar" hidden></div></div>
+  </section>
+  <aside id="panel"></aside>
+</div>
+<dialog id="light"><button id="lprev">›</button><figure><img id="limg" alt=""><figcaption id="lcap"></figcaption></figure><button id="lnext">‹</button><button id="lclose">×</button></dialog>
+<div id="live" role="status"></div>
+<script src="js/data.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/store.js"></script>
+<script src="js/site.js"></script>
+<script src="js/crop-editor.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
