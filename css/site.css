@@ -3,7 +3,7 @@
 .page { --u: calc(min(100cqw, 1440px) / 1440); max-width: 1440px; margin: 0 auto; }
 .page button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: start; }
 .page :focus-visible { outline: 2px solid #1b2113; outline-offset: 4px; }
-.page header { margin: 0 calc(101*var(--u)); padding: calc(36*var(--u)) calc(15*var(--u)) calc(8*var(--u)); border-bottom: 4px double #1b2113; display: flex; justify-content: space-between; align-items: center; }
+.page header { position: sticky; top: 0; z-index: 5; background: #f2f2f0; box-shadow: 0 0 0 100vmax #f2f2f0; clip-path: inset(0 -100vmax); margin: 0 calc(101*var(--u)); padding: calc(36*var(--u)) calc(15*var(--u)) calc(8*var(--u)); border-bottom: 4px double #1b2113; display: flex; justify-content: space-between; align-items: center; }
 .logo { width: calc(179*var(--u)); aspect-ratio: 179/52; object-fit: cover; display: block; }
 .page header nav { display: flex; justify-content: space-between; width: calc(880*var(--u)); font-size: max(13px, 20*var(--u)); font-weight: 500; letter-spacing: .35em; line-height: 1.5; white-space: nowrap; }
 .page header nav button:last-child { letter-spacing: .1em; }
